@@ -1,6 +1,12 @@
-import { Controller } from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
+import { MessagesService } from './messages.service.js';
 
 @Controller('messages')
 export class MessagesController {
-  // HTTP endpoints will be added when message functionality is implemented.
+  constructor(private readonly messagesService: MessagesService) {}
+
+  @Get()
+  findAll() {
+    return { success: true, data: this.messagesService.findAll() };
+  }
 }
