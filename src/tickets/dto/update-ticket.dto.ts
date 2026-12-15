@@ -1,26 +1,9 @@
-import { IsEnum, IsOptional, IsString, IsUUID, Length } from 'class-validator';
-import type { TicketPriority, TicketStatus } from '../../common/interfaces/ticket.interface.js';
-
+import { IsEnum, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { TicketCategory, TicketPriority, TicketStatus } from '../../common/types';
 export class UpdateTicketDto {
-  @IsOptional()
-  @IsString()
-  @Length(5, 120)
-  subject?: string;
-
-  @IsOptional()
-  @IsString()
-  @Length(10, 2000)
-  description?: string;
-
-  @IsOptional()
-  @IsEnum(['open', 'in_progress', 'resolved', 'closed'])
-  status?: TicketStatus;
-
-  @IsOptional()
-  @IsEnum(['low', 'medium', 'high', 'urgent'])
-  priority?: TicketPriority;
-
-  @IsOptional()
-  @IsUUID()
-  assignedAgentId?: string;
+  @IsOptional() @IsString() @MinLength(5) @MaxLength(120) title?: string;
+  @IsOptional() @IsString() @MinLength(10) @MaxLength(5000) description?: string;
+  @IsOptional() @IsEnum(TicketCategory) category?: TicketCategory;
+  @IsOptional() @IsEnum(TicketPriority) priority?: TicketPriority;
+  @IsOptional() @IsEnum(TicketStatus) status?: TicketStatus;
 }

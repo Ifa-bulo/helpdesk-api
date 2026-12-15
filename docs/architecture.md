@@ -1,32 +1,19 @@
-# HelpDesk API Architecture
+# Architecture notes
 
-## Project purpose
-A REST API for managing customer support requests (tickets), users, and ticket conversations.
+## Modules
+- AuthModule: registration, login, JWT strategy.
+- UsersModule: in-memory users and admin user management.
+- TicketsModule: ticket lifecycle and access policy.
+- MessagesModule: message storage.
+- AttachmentsModule: safe upload inspection and image processing.
+- AiModule: external AI adapter and fallback classifier.
+- NotificationsModule: async in-process queue, notification store and reminder scheduler.
 
-## Main roles
-- CUSTOMER: submits support requests.
-- AGENT: works on assigned support requests.
-- ADMIN: manages the support system.
+## Dependency direction
+Controllers depend on services. Services own business rules. The ticket service depends on users and notifications. The ticket controller composes message, AI and attachment services. The WebSocket gateway is registered with the ticket feature so it can use ticket authorization without a circular module dependency.
 
-## Feature modules
-- UsersModule: user-related functionality.
-- TicketsModule: ticket-related functionality.
-- MessagesModule: conversation messages related to tickets.
+## In-memory concurrency
+Node.js executes JavaScript callbacks on one event loop. A synchronous Map mutation runs to completion before another callback can interleave. However, this does not make the data durable or safe across multiple server processes. Database transactions and atomic operations are needed when persistence or multiple instances are introduced.
 
-Each feature module has its own controller and service.
-
-## Responsibilities
-- Controllers receive HTTP requests. Stage 2 will add routes.
-- Services hold business logic and in-memory data.
-- Interfaces define the shape of users, tickets, and messages.
-- Modules group controllers and providers.
-
-## Storage
-In-memory Maps are used for this learning project. Data is temporary and is lost when the server restarts. No database is required by the project brief.
-
-## Planned API resources
-- `/api/users`
-- `/api/tickets`
-- `/api/messages`
-
-The actual CRUD endpoints will be implemented in Stage 2.
+## Production migration
+Replace each Map with a repository abstraction backed by a database. Move the notification queue to BullMQ + Redis, persist attachments in object storage, and use a real email provider. Add integration tests and deployment secrets.
